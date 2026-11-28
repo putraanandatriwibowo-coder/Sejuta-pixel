@@ -132,5 +132,41 @@ function pesan(){
 }
 draw();
 </script>
+<script>
+const SB_URL = 'https://rbxbctwbiuikkmrssjbw.supabase.co/rest/v1/pixels';
+const SB_KEY = 'sb_publishable_J7fcFHQ7eDbTRG7wWjKkkw_BnnbIENb';
+
+async function muatPixel(){
+  const r = await fetch(SB_URL + '?select=x,y,w,h,nama,link,warna', {headers:{apikey:SB_KEY}});
+  if(!r.ok){console.error(await r.text());return}
+  const data = await r.json();
+  blocks = data.map(d=>({x:d.x,y:d.y,w:d.w,h:d.h,name:d.nama,link:d.link,color:d.warna}));
+  draw();
+}
+
+async function pesan(){
+  const nama = document.getElementById('nama').value.trim().slice(0,60);
+  let link = document.getElementById('link').value.trim();
+  const warna = document.getElementById('warna').value;
+  if(!sel) return;
+  if(!nama){alert('Isi nama dulu ya!');return}
+  if(link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+  const s = {x:sel.x,y:sel.y,w:sel.w,h:sel.h};
+  const tab = window.open('', '_blank');
+  const r = await fetch(SB_URL, {
+    method:'POST',
+    headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
+    body:JSON.stringify({...s,nama,link,warna})
+  }).catch(()=>null);
+  if(!r || !r.ok){if(tab)tab.close();alert('Pesanan gagal terkirim, coba lagi.');return}
+  const px = s.w*s.h;
+  const msg = `Halo, saya mau beli pixel!\nNama: ${nama}\nLink: ${link}\nPosisi: x${s.x}, y${s.y}\nUkuran: ${s.w}x${s.h} (${px} pixel)\nTotal: ${rupiah(px*HARGA)}`;
+  const wa = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+  if(tab) tab.location = wa; else location.href = wa;
+  batal();
+}
+
+muatPixel();
+</script>
 </body>
 </html>
