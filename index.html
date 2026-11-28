@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sejuta Pixel Indonesia – Rp1.000 / Pixel</title>
+<meta name="description" content="1.000.000 pixel. Rp1.000 per pixel. Abadikan namamu di internet selamanya!">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#0f0f14;color:#fff;text-align:center}
+  header{padding:20px}
+  h1{font-size:2rem}
+  h1 span{color:#ff3b5c}
+  .stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:15px 0}
+  .stat{background:#1c1c26;padding:10px 18px;border-radius:10px}
+  .stat b{display:block;font-size:1.3rem;color:#4ade80}
+  .bar{width:90%;max-width:1000px;height:14px;background:#222;border-radius:7px;margin:10px auto;overflow:hidden}
+  .bar div{height:100%;background:linear-gradient(90deg,#ff3b5c,#facc15);width:0}
+  #wrap{overflow:auto;max-width:100%;margin:0 auto;border:2px solid #333;display:inline-block;max-height:80vh}
+  canvas{display:block;background:#fff;cursor:crosshair;image-rendering:pixelated}
+  #panel{position:fixed;bottom:0;left:0;right:0;background:#1c1c26;padding:14px;display:none;border-top:2px solid #ff3b5c}
+  #panel input{padding:8px;margin:4px;border-radius:6px;border:none;width:180px}
+  button{background:#ff3b5c;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
+  button.sec{background:#444}
+  #tip{position:fixed;background:#000c;padding:6px 10px;border-radius:6px;font-size:13px;pointer-events:none;display:none}
+  footer{padding:30px;color:#888;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🇮🇩 Sejuta Pixel <span>Indonesia</span></h1>
+  <p>1.000.000 pixel • Rp1.000 per pixel • Milikmu selamanya di internet</p>
+  <div class="stats">
+    <div class="stat"><b id="sold">0</b>Pixel Terjual</div>
+    <div class="stat"><b id="left">1.000.000</b>Pixel Tersisa</div>
+    <div class="stat"><b id="money">Rp0</b>Terkumpul</div>
+  </div>
+  <div class="bar"><div id="prog"></div></div>
+  <p>👉 <b>Drag</b> di kanvas untuk memilih area. Minimal 10×10 pixel (Rp100.000).</p>
+</header>
+
+<div id="wrap"><canvas id="c" width="1000" height="1000"></canvas></div>
+<div id="tip"></div>
+
+<div id="panel">
+  <p id="info"></p>
+  <input id="nama" placeholder="Nama / Brand">
+  <input id="link" placeholder="Link (IG/website)">
+  <input id="warna" type="color" value="#ff3b5c">
+  <br>
+  <button onclick="pesan()">💬 Pesan via WhatsApp</button>
+  <button class="sec" onclick="batal()">Batal</button>
+</div>
+
+<footer>Dibuat untuk sejarah internet Indonesia • Setiap pixel adalah milik pembelinya selamanya</footer>
+
+<script>
+const WA_NUMBER = "6281272523446"; // GANTI dengan nomor WhatsApp kamu
+const HARGA = 1000, MIN = 10;
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+let blocks = JSON.parse(localStorage.getItem('blocks') || '[]'); // demo: data tersimpan lokal
+let start = null, sel = null;
+
+function rupiah(n){return 'Rp' + n.toLocaleString('id-ID')}
+
+function draw(){
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,1000,1000);
+  ctx.strokeStyle = '#eee';
+  for(let i=0;i<=1000;i+=10){
+    ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,1000);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(1000,i);ctx.stroke();
+  }
+  blocks.forEach(b=>{ctx.fillStyle=b.color;ctx.fillRect(b.x,b.y,b.w,b.h)});
+  if(sel){
+    ctx.fillStyle='rgba(255,59,92,.4)';ctx.fillRect(sel.x,sel.y,sel.w,sel.h);
+    ctx.strokeStyle='#ff3b5c';ctx.lineWidth=2;ctx.strokeRect(sel.x,sel.y,sel.w,sel.h);ctx.lineWidth=1;
+  }
+  const sold = blocks.reduce((s,b)=>s+b.w*b.h,0);
+  document.getElementById('sold').textContent = sold.toLocaleString('id-ID');
+  document.getElementById('left').textContent = (1e6-sold).toLocaleString('id-ID');
+  document.getElementById('money').textContent = rupiah(sold*HARGA);
+  document.getElementById('prog').style.width = (sold/1e4)+'%';
+}
+
+function pos(e){
+  const r=c.getBoundingClientRect(), t=e.touches?e.touches[0]:e;
+  return {x:Math.floor((t.clientX-r.left)*1000/r.width/10)*10,
+          y:Math.floor((t.clientY-r.top)*1000/r.height/10)*10};
+}
+function overlap(a){
+  return blocks.some(b=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y);
+}
+
+c.addEventListener('mousedown',e=>{start=pos(e)});
+c.addEventListener('mousemove',e=>{
+  const p=pos(e), tip=document.getElementById('tip');
+  const b=blocks.find(b=>p.x>=b.x&&p.x<b.x+b.w&&p.y>=b.y&&p.y<b.y+b.h);
+  if(b){tip.style.display='block';tip.style.left=e.clientX+12+'px';tip.style.top=e.clientY+12+'px';tip.textContent=b.name+' — klik untuk kunjungi';}
+  else tip.style.display='none';
+  if(!start)return;
+  sel={x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),
+       w:Math.max(MIN,Math.abs(p.x-start.x)+10),h:Math.max(MIN,Math.abs(p.y-start.y)+10)};
+  draw();
+});
+c.addEventListener('mouseup',e=>{
+  if(!start)return; start=null;
+  if(!sel){ // klik biasa: buka link pemilik
+    const p=pos(e), b=blocks.find(b=>p.x>=b.x&&p.x<b.x+b.w&&p.y>=b.y&&p.y<b.y+b.h);
+    if(b&&b.link) window.open(b.link,'_blank');
+    return;
+  }
+  if(overlap(sel)){alert('Area ini sudah terjual sebagian! Pilih area lain.');sel=null;draw();return;}
+  const px=sel.w*sel.h;
+  document.getElementById('info').innerHTML=`Area <b>${sel.w}×${sel.h}</b> = <b>${px.toLocaleString('id-ID')} pixel</b> → <b>${rupiah(px*HARGA)}</b>`;
+  document.getElementById('panel').style.display='block';
+});
+
+function batal(){sel=null;document.getElementById('panel').style.display='none';draw()}
+
+function pesan(){
+  const nama=document.getElementById('nama').value.trim();
+  const link=document.getElementById('link').value.trim();
+  const color=document.getElementById('warna').value;
+  if(!nama){alert('Isi nama dulu ya!');return}
+  const px=sel.w*sel.h;
+  const msg=`Halo, saya mau beli pixel!\nNama: ${nama}\nLink: ${link}\nPosisi: x${sel.x}, y${sel.y}\nUkuran: ${sel.w}x${sel.h} (${px} pixel)\nWarna: ${color}\nTotal: ${rupiah(px*HARGA)}`;
+  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`,'_blank');
+  // DEMO: langsung tampil. Di versi asli, tampilkan setelah pembayaran dikonfirmasi.
+  blocks.push({...sel,name:nama,link,color});
+  localStorage.setItem('blocks',JSON.stringify(blocks));
+  batal();
+}
+draw();
+</script>
+</body>
+</html>
