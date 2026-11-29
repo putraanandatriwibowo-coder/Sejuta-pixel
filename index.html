@@ -150,7 +150,15 @@ async function pesan(){
   const warna = document.getElementById('warna').value;
   if(!sel) return;
   if(!nama){alert('Isi nama dulu ya!');return}
-  if(link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+    if(link && !/^https?:\/\//i.test(link)){
+    const user = link.replace(/^@/,'');
+    const web = !link.startsWith('@') && /^www\.|\/|\.(com|co\.id|my\.id|net|org|shop|site)$/i.test(link);
+    if(web || !/^[a-z0-9._]{1,30}$/i.test(user)){
+      alert('Untuk Instagram isi username saja. Selain Instagram, isi link lengkap diawali https://');
+      return;
+    }
+    link = 'https://instagram.com/' + user;
+  }
   const s = {x:sel.x,y:sel.y,w:sel.w,h:sel.h};
   const tab = window.open('', '_blank');
   const r = await fetch(SB_URL, {
