@@ -24,19 +24,20 @@
   button.sec{background:#444}
   #tip{position:fixed;background:#000c;padding:6px 10px;border-radius:6px;font-size:13px;pointer-events:none;display:none}
   footer{padding:30px;color:#888;font-size:14px}
+  .stats,.bar{display:none}
 </style>
 </head>
 <body>
 <header>
   <h1>🇮🇩 Sejuta Pixel <span>Indonesia</span></h1>
-  <p>1.000.000 pixel • Rp1.000 per pixel • Milikmu selamanya di internet</p>
+  <p>1.000.000 pixel • Rp1.000 per kotak (10×10 pixel) • Milikmu selamanya di internet</p>
   <div class="stats">
     <div class="stat"><b id="sold">0</b>Pixel Terjual</div>
     <div class="stat"><b id="left">1.000.000</b>Pixel Tersisa</div>
     <div class="stat"><b id="money">Rp0</b>Terkumpul</div>
   </div>
   <div class="bar"><div id="prog"></div></div>
-  <p>👉 <b>Drag</b> di kanvas untuk memilih area. Minimal 10×10 pixel (Rp100.000).</p>
+  <p>👉 <b>Drag</b> di kanvas untuk memilih area. Minimal 10×10 pixel (Rp1.000).</p>
 </header>
 
 <div id="wrap"><canvas id="c" width="1000" height="1000"></canvas></div>
