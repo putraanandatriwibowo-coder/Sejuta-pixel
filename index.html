@@ -45,7 +45,15 @@
 <div id="panel">
   <p id="info"></p>
   <input id="nama" placeholder="Nama / Brand">
-  <input id="link" placeholder="Link (IG/website)">
+    <select id="jenis" style="padding:8px;margin:4px;border-radius:6px">
+    <option value="ig">Instagram</option>
+    <option value="tiktok">TikTok</option>
+    <option value="fb">Facebook</option>
+    <option value="yt">YouTube</option>
+    <option value="x">X (Twitter)</option>
+    <option value="web">Website</option>
+  </select>
+  <input id="link" placeholder="Username (Website: https://...)">
   <input id="warna" type="color" value="#ff3b5c">
   <br>
   <button onclick="pesan()">💬 Pesan via WhatsApp</button>
@@ -150,14 +158,21 @@ async function pesan(){
   const warna = document.getElementById('warna').value;
   if(!sel) return;
   if(!nama){alert('Isi nama dulu ya!');return}
-    if(link && !/^https?:\/\//i.test(link)){
-    const user = link.replace(/^@/,'');
-    const web = !link.startsWith('@') && /^www\.|\/|\.(com|co\.id|my\.id|net|org|shop|site)$/i.test(link);
-    if(web || !/^[a-z0-9._]{1,30}$/i.test(user)){
-      alert('Untuk Instagram isi username saja. Selain Instagram, isi link lengkap diawali https://');
-      return;
+     if(link){
+    const jenis = document.getElementById('jenis').value;
+    if(jenis === 'web'){
+      if(!/^https?:\/\//i.test(link)){alert('Website: isi link lengkap diawali https://');return}
+    } else {
+      const user = link.replace(/^@/,'');
+      if(!/^[a-z0-9._-]{1,50}$/i.test(user)){alert('Isi username saja, tanpa link dan tanpa spasi');return}
+      link = {
+        ig:'https://instagram.com/',
+        tiktok:'https://www.tiktok.com/@',
+        fb:'https://facebook.com/',
+        yt:'https://youtube.com/@',
+        x:'https://x.com/'
+      }[jenis] + user;
     }
-    link = 'https://instagram.com/' + user;
   }
   const s = {x:sel.x,y:sel.y,w:sel.w,h:sel.h};
   const tab = window.open('', '_blank');
